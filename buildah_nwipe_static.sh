@@ -48,7 +48,7 @@ buildah run $ctr -- tar -zxf libnvme-$LIBNVME_VERSION.tar.gz
 buildah run $ctr -- sh -c "cd libnvme-$LIBNVME_VERSION && meson setup build --prefix=/usr/local --libdir=lib \
   -Ddefault_library=static -Dpython=disabled -Dopenssl=disabled -Djson-c=disabled \
   -Dkeyutils=disabled -Dlibdbus=disabled -Dliburing=disabled \
-  -Dexamples=false -Dtests=false -Ddocs=false && meson install -C build"
+  -Dexamples=false -Dtests=false -Ddocs=false -Dversion-tag=$LIBNVME_VERSION && meson install -C build"
 
 # Download and build static nwipe
 buildah run $ctr -- wget -c https://github.com/martijnvanbrummelen/nwipe/archive/refs/tags/v$NWIPE_VERSION.tar.gz
