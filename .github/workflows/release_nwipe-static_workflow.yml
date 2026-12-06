@@ -21,7 +21,7 @@ jobs:
       matrix:
         arch: [amd64,arm64]
     env:
-      NWIPE_VERSION: 0.38
+      NWIPE_VERSION: 0.43
     steps:
       # Checkout the repository, this is needed for 'gh' to work
       - uses: actions/checkout@v4.1.6

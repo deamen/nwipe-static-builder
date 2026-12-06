@@ -4,9 +4,9 @@ set -e
 # Create output directory
 mkdir -p out
 # Set default architecture to amd64 if not provided
-ARCH=${ARCH:-amd64}
+ARCH=${1:-${ARCH:-amd64}}
 
-NWIPE_VERSION=${NWIPE_VERSION:-0.38}
+NWIPE_VERSION=${NWIPE_VERSION:-0.43}
 PARTED_VERSION=${PARTED_VERSION:-3.6}
 
 # Create the build container
@@ -26,12 +26,13 @@ buildah run $ctr -- mkdir -p /build
 buildah config --workingdir /build $ctr
 
 # Download
-buildah run $ctr -- wget -c https://mirror.ossplanet.net/gnu/parted/parted-$PARTED_VERSION.tar.xz
+buildah run $ctr -- wget -c https://ftpmirror.gnu.org/parted/parted-$PARTED_VERSION.tar.xz
 
 # Verify gpg signature
-buildah run $ctr -- wget -c https://mirror.ossplanet.net/gnu/parted/parted-$PARTED_VERSION.tar.xz.sig
-buildah run $ctr -- sh -c "wget -q -O- 'https://savannah.gnu.org/project/release-gpgkeys.php?group=parted&download=1' | gpg --import -"
-buildah run $ctr -- gpg --verify parted-3.6.tar.xz.sig parted-3.6.tar.xz
+buildah run $ctr -- wget -c https://ftpmirror.gnu.org/parted/parted-$PARTED_VERSION.tar.xz.sig
+# savannah's release-gpgkeys page times out, use the GNU keyring instead
+buildah run $ctr -- wget -c https://ftp.gnu.org/gnu/gnu-keyring.gpg
+buildah run $ctr -- gpgv --keyring ./gnu-keyring.gpg parted-$PARTED_VERSION.tar.xz.sig parted-$PARTED_VERSION.tar.xz
 
 # Build static parted
 buildah run $ctr -- tar -xf parted-$PARTED_VERSION.tar.xz
@@ -41,14 +42,10 @@ buildah run $ctr -- sh -c "cd parted-$PARTED_VERSION && ./configure --enable-sta
 buildah run $ctr -- wget -c https://github.com/martijnvanbrummelen/nwipe/archive/refs/tags/v$NWIPE_VERSION.tar.gz
 buildah run $ctr -- tar -zxf v$NWIPE_VERSION.tar.gz
 
-# Apply patch for static build
-buildah copy $ctr ./0001-Conditionally-check-static-libraries.patch .
-buildah copy $ctr ./0002-Remove-libintl-from-static-linking-library.patch .
-buildah run $ctr -- sh -c "cd nwipe-$NWIPE_VERSION && patch -p1 < ../0001-Conditionally-check-static-libraries.patch"
-buildah run $ctr -- sh -c "cd nwipe-$NWIPE_VERSION && patch -p1 < ../0002-Remove-libintl-from-static-linking-library.patch"
-
-# Bild static nwipe
-buildah run $ctr -- sh -c "cd nwipe-$NWIPE_VERSION && sh autogen.sh && ./configure LDFLAGS=-static && make -j$(nproc --ignore 1)"
+# Build static nwipe
+# The static link checks are upstream since 0.43, so no patches needed.
+# Alpine ships no static libnvme, so build without NVMe secure erase.
+buildah run $ctr -- sh -c "cd nwipe-$NWIPE_VERSION && sh autogen.sh && ./configure LDFLAGS=-static --without-libnvme && make -j$(nproc --ignore 1)"
 buildah run $ctr -- strip nwipe-$NWIPE_VERSION/src/nwipe
 
 copy_script="copy_artifacts.sh"
