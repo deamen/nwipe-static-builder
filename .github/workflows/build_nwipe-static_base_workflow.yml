@@ -14,7 +14,7 @@ jobs:
     env:
       working-directory: ./
       NWIPE_VERSION: 0.43
-      PARTED_VERSION: 3.6
+      PARTED_VERSION: 3.8
     defaults:
       run:
         working-directory: ${{ env.working-directory }}
