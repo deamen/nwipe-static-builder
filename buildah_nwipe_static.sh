@@ -26,10 +26,10 @@ buildah run $ctr -- mkdir -p /build
 buildah config --workingdir /build $ctr
 
 # Download
-buildah run $ctr -- wget -c https://mirror.ossplanet.net/gnu/parted/parted-$PARTED_VERSION.tar.xz
+buildah run $ctr -- wget -c https://ftpmirror.gnu.org/parted/parted-$PARTED_VERSION.tar.xz
 
 # Verify gpg signature
-buildah run $ctr -- wget -c https://mirror.ossplanet.net/gnu/parted/parted-$PARTED_VERSION.tar.xz.sig
+buildah run $ctr -- wget -c https://ftpmirror.gnu.org/parted/parted-$PARTED_VERSION.tar.xz.sig
 buildah run $ctr -- sh -c "wget -q -O- 'https://savannah.gnu.org/project/release-gpgkeys.php?group=parted&download=1' | gpg --import -"
 buildah run $ctr -- gpg --verify parted-$PARTED_VERSION.tar.xz.sig parted-$PARTED_VERSION.tar.xz
 
