@@ -30,8 +30,9 @@ buildah run $ctr -- wget -c https://ftpmirror.gnu.org/parted/parted-$PARTED_VERS
 
 # Verify gpg signature
 buildah run $ctr -- wget -c https://ftpmirror.gnu.org/parted/parted-$PARTED_VERSION.tar.xz.sig
-buildah run $ctr -- sh -c "wget -q -O- 'https://savannah.gnu.org/project/release-gpgkeys.php?group=parted&download=1' | gpg --import -"
-buildah run $ctr -- gpg --verify parted-$PARTED_VERSION.tar.xz.sig parted-$PARTED_VERSION.tar.xz
+# savannah's release-gpgkeys page times out, use the GNU keyring instead
+buildah run $ctr -- wget -c https://ftp.gnu.org/gnu/gnu-keyring.gpg
+buildah run $ctr -- gpgv --keyring ./gnu-keyring.gpg parted-$PARTED_VERSION.tar.xz.sig parted-$PARTED_VERSION.tar.xz
 
 # Build static parted
 buildah run $ctr -- tar -xf parted-$PARTED_VERSION.tar.xz
